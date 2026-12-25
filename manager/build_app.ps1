@@ -1,0 +1,13 @@
+# Builds the standalone app into dist\Deckhand. Needs Python 3.11 or newer.
+param([string]$Out = "$PSScriptRoot\dist", [string]$Work = "$PSScriptRoot\build")
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+python -m pip install --quiet --disable-pip-version-check -r requirements.txt "pyinstaller>=6.11"
+if ($LASTEXITCODE) { throw 'Could not install the libraries.' }
+python -m PyInstaller --noconfirm --clean --log-level WARN --windowed --name Deckhand `
+    --icon "$PSScriptRoot\web\icon.ico" `
+    --add-data "$PSScriptRoot\web;web" --add-data "$PSScriptRoot\firmware;firmware" `
+    --collect-data esptool --hidden-import esptool --hidden-import pystray._win32 --collect-submodules winrt `
+    --exclude-module tkinter --distpath $Out --workpath $Work --specpath $Work deckhand.pyw
+if ($LASTEXITCODE) { throw 'The build failed.' }
+Write-Host "Done: $Out\Deckhand\Deckhand.exe"

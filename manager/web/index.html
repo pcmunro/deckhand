@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Deckhand</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt="" width="28" height="28">
+  <h1>Deckhand</h1>
+  <div id="status" role="status"></div>
+  <span class="grow"></span>
+  <button id="undo" class="quiet glyph" title="Undo (Ctrl+Z)" aria-label="Undo">&#xE7A7;</button>
+  <button id="redo" class="quiet glyph" title="Redo (Ctrl+Y)" aria-label="Redo">&#xE7A6;</button>
+  <button id="send" class="main" hidden>Send to board</button>
+  <button id="openlog" class="quiet">Activity</button>
+  <button id="opendevice" class="quiet">Board</button>
+  <button id="opensettings" class="quiet">Settings</button>
+</header>
+<div id="notice" hidden></div>
+<main>
+  <nav aria-label="Pages">
+    <h2>Pages</h2>
+    <ul id="pages"></ul>
+    <button id="addpage" class="wide">Add page</button>
+  </nav>
+  <section id="stage" aria-label="Buttons">
+    <div id="case"><div id="deck"><div id="screen"></div><div id="dots"></div></div><div id="knobs" role="group" aria-label="Knobs"></div></div>
+    <p id="hint"></p>
+  </section>
+  <aside id="inspector" aria-label="Button settings"></aside>
+</main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="alert"></div>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+.pio/
+__pycache__/
+manager/build/
+manager/dist/
