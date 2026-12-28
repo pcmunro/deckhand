@@ -43,8 +43,8 @@ Hardware:
 | Stick-on rubber foot, 10 mm across, 3 mm high | 6 | Under the base |
 | Firm adhesive foam, 1.5 mm thick, cut to a 5 mm dot | 4 | On the base's four short posts, under the knob board |
 
-Order: melt the nuts into the shell, let it cool, lay in the knob panel with its knobs, then the board, then plug in the knob cable.
-Start all eight bracket screws loosely, then tighten them gently. Screw on the base and stick on the feet last.
+**To put it together, follow `enclosure/Deckhand-assembly-guide.pdf`:** 15 steps with a picture each. The same steps play on the 3D model, on the
+**Build it** tab of the design linked above.
 
 `enclosure/exploded-view.png` shows the order of the parts, and `enclosure/how-it-fastens.png` shows the screws, brackets and posts.
 
@@ -101,15 +101,16 @@ pressing and holding, on every page or on one page only.
 
 Other knobs should fit if they are 16 mm across or less and made for a 6 mm D shaft, or have a plain 6 mm hole with a set screw.
 
-Solder the encoders to the breakout, then the four wires of the cable to the pads with these names. **Go by the names, not
-the wire colors, and unplug the board first:** swapping power and ground can damage both boards.
+Solder the encoders to the breakout, and the four wires of the cable to the row of pads beside "NeoRotary 4". **Go by the names,
+not the wire colors, and unplug the board first:** swapping power and ground can damage both boards. The breakout prints its names
+short and in another order, so the last two wires cross.
 
-| Board socket marked I2C, in order | Breakout pad |
+| Board socket marked I2C, in order | Printed on the breakout |
 | --- | --- |
 | VCC | VIN |
-| GND | GND |
-| SDA | SDA |
-| SCL | SCL |
+| GND | – |
+| SDA | D |
+| SCL | C |
 
 The board finds the knobs within two seconds; **Board** in the app says whether it did. A line lights up at the bottom of the
 screen above a knob when it is used, red if nothing could act on it. If turning works backwards or the wrong knob reacts,

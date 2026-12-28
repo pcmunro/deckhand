@@ -15,7 +15,7 @@ This is a gift, and we don't know what PC, games or programs it will be used wit
 
 1. Let the printer bed cool, then take off the base, the knob panel and the three brackets.
 2. Before melting in any nuts, set the screen in the shell's opening to check that it fits. Check the knob panel and the base too.
-3. Solder the knobs and put the case together. The steps are in `README.md`.
+3. Solder the knobs and put the case together: `enclosure/Deckhand-assembly-guide.pdf`.
 4. Leave the deck running for 10 minutes on the cable that goes in the gift box. The screen must not flash.
 
 ## The flashing screen
