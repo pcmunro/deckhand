@@ -762,7 +762,7 @@ $("opendevice").onclick = () => {
       h("div.row", { style: { margin: "10px 0" } }, buttons), file, bar, msg,
       h("p.soft", {}, "Full install is for a new or stuck board. It needs the UART port, and your buttons are sent again afterwards.")),
     i && h("div.block", {}, h("h2", {}, "Knobs"), h("p", {}, i.knobs ? "Connected." : i.knobs === undefined ? "Update the firmware to use knobs."
-      : "None found. The knob board plugs into the socket marked I2C, with its wires on VIN, GND, SDA and SCL.")),
+      : "None found. The knob board plugs into the socket marked I2C. Its wires go VCC to VIN, GND to –, SDA to D and SCL to C.")),
     h("div.block", {}, h("h2", {}, "Screen"), h("div.row", {},
       h("button", { disabled: !i, onclick: guard(async () => { shot.src = URL.createObjectURL(await api("shot")); shot.hidden = false; }) }, "Show what's on the board"),
       h("button", { disabled: !i, onclick: guard(() => api("sync", {}).then(() => toast("The board is up to date."))) }, "Send buttons now")), shot),
