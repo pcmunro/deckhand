@@ -1,22 +1,22 @@
 # Where things stand
 
-Updated 25 December 2026. Start here when you pick the project up on another computer.
+Updated 27 December 2026. Start here when you pick the project up on another computer.
 
 This is a gift, and we don't know what PC, games or programs it will be used with. Everything has to work on any Windows PC.
 
 ## Done
 
 - Firmware 1.2.0 is on the board. The app is finished: `Deckhand-win.zip`.
-- The shell and one screen bracket were printed on 24 December in white PETG. On the camera they looked clean.
+- Every part of the case is printed, in white PETG. The shell and one screen bracket were printed on 24 December and looked clean
+  on the camera. The base, the knob panel and the other three brackets were printed on 27 December. Their first layer looked good
+  and the printer reported no errors, but the finished parts still need a look.
 
 ## Next
 
-1. Take the shell, the bracket and the thin test line off the printer bed.
-2. Before printing the rest, set the screen in the shell's opening to check that it fits.
-3. Print `enclosure/Deckhand-base-and-knob-panel-WHITE.gcode.3mf`: 2 h 25 min, 64 g, white PETG Basic, textured PEI plate,
-   no supports. It holds the base, the knob panel and the other three brackets.
-4. Solder the knobs and put the case together. The steps are in `README.md`.
-5. Leave the deck running for 10 minutes on the cable that goes in the gift box. The screen must not flash.
+1. Let the printer bed cool, then take off the base, the knob panel and the three brackets.
+2. Before melting in any nuts, set the screen in the shell's opening to check that it fits. Check the knob panel and the base too.
+3. Solder the knobs and put the case together. The steps are in `README.md`.
+4. Leave the deck running for 10 minutes on the cable that goes in the gift box. The screen must not flash.
 
 ## The flashing screen
 
