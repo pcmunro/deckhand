@@ -10,18 +10,46 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
 
 SCREEN_W, SCREEN_H, BAR_H = 800, 480, 16
+NAMES_H, KNOB_PITCH = 30, 160  # the strip with the knobs' names, and how far apart the real knobs are
 GAP, MARGIN = 12, 12
 RADIUS = 16
 FONTS = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
 
 
-def grid_rects(cols: int, rows: int) -> list[tuple[int, int, int, int]]:
-    usable_h = SCREEN_H - BAR_H
+def grid_rects(cols: int, rows: int, names=False) -> list[tuple[int, int, int, int]]:
+    """`names`: leave room for the knobs' names below the buttons."""
+    usable_h = SCREEN_H - BAR_H - (NAMES_H if names else 0)
     w = (SCREEN_W - 2 * MARGIN - (cols - 1) * GAP) // cols
     h = (usable_h - MARGIN - 4 - (rows - 1) * GAP) // rows
     x0 = (SCREEN_W - cols * w - (cols - 1) * GAP) // 2
     y0 = MARGIN
     return [(x0 + c * (w + GAP), y0 + r * (h + GAP), w, h) for r in range(rows) for c in range(cols)]
+
+
+def name_rects(count: int) -> list[tuple[int, int, int, int]]:
+    """Each knob's name stands right above it."""
+    w, h = KNOB_PITCH - 10, NAMES_H - 4
+    return [(SCREEN_W // 2 + (2 * i - (count - 1)) * KNOB_PITCH // 2 - w // 2, SCREEN_H - BAR_H - h - 1, w, h) for i in range(count)]
+
+
+def name_plate(text: str, page_bg: str) -> Image.Image:
+    """A knob's name, with a small knob beside it, at its real size."""
+    S = 3
+    _, _, w, h = name_rects(1)[0]
+    back = color(page_bg, "#0b0e14")
+    ink = (0, 0, 0) if sum(a * b for a, b in zip(back, (3, 6, 1))) > 1400 else (255, 255, 255)
+    mix = lambda part: tuple(round(a + (b - a) * part) for a, b in zip(back, ink))
+    im = Image.new("RGB", (w * S, h * S), back)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w * S - 1, h * S - 1), 8 * S, fill=mix(0.13))
+    fnt, dial, gap = font("text", 15 * S), 12 * S, 7 * S
+    line = _wrap(d, " ".join(text.split()), fnt, w * S - dial - gap - 16 * S, 1)[0]
+    x = (w * S - dial - gap - d.textlength(line, font=fnt)) / 2
+    mid = h * S / 2
+    d.ellipse((x, mid - dial / 2, x + dial, mid + dial / 2), outline=mix(0.62), width=round(1.6 * S))
+    d.line((x + dial / 2, mid - dial / 2, x + dial / 2, mid - S), fill=mix(0.62), width=round(1.8 * S))
+    d.text((x + dial + gap, mid), line, font=fnt, fill=mix(0.88), anchor="lm")
+    return im.resize((w, h), Image.LANCZOS)
 
 
 def art(key: str) -> Image.Image | None:

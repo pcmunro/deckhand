@@ -128,7 +128,7 @@ class LiveButtons(unittest.TestCase):
         dev.got.clear(); lv.step(); self.assertEqual(dev.got, {})
         self.know[("mic",)] = True
         lv.step()
-        _, _, w, h = render.grid_rects(5, 3)[0]
+        _, _, w, h = render.grid_rects(5, 3, True)[0]
         want = render.tile({"label": "Muted", "bg": "#ff0000", "fg": "#ffffff"}, w, h, "#0b0e14", profile.ICONS)
         self.assertEqual(zlib.decompress(dev.got[(one, 0)]), render.rgb565(want))
         self.know[("mic",)] = False

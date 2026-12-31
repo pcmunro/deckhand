@@ -132,17 +132,19 @@ $("addpage").onclick = () => {
 const slots = () => [...Array(P.grid.cols * P.grid.rows).keys()];
 const pics = new Map();
 function picture({ label, icon, bg, fg, value, level, single }) {
-  const button = { label, icon, bg, fg, value, level, single }, background = P.settings.background;
-  const key = JSON.stringify([button, P.grid, background]);
+  return drawn({ button: { label, icon, bg, fg, value, level, single }, grid: P.grid, names: P.settings.knobNames, background: P.settings.background });
+}
+function drawn(what) {
+  const key = JSON.stringify(what);
   if (!pics.has(key)) {
     if (pics.size > 300) { for (const u of pics.values()) u.then((x) => setTimeout(() => URL.revokeObjectURL(x), 5000)); pics.clear(); }
-    pics.set(key, api("tile", { button, grid: P.grid, background })
+    pics.set(key, api("tile", what)
       .then((x) => URL.createObjectURL(x)).catch(() => (pics.delete(key), "")));
   }
   return pics.get(key);
 }
 function rects() {  // same arithmetic as render.grid_rects
-  const { cols, rows } = P.grid, w = Math.floor((776 - (cols - 1) * 12) / cols), hh = Math.floor((448 - (rows - 1) * 12) / rows);
+  const { cols, rows } = P.grid, w = Math.floor((776 - (cols - 1) * 12) / cols), hh = Math.floor((448 - (P.settings.knobNames ? 30 : 0) - (rows - 1) * 12) / rows);
   const x0 = Math.floor((800 - cols * w - (cols - 1) * 12) / 2);
   return slots().map((i) => [x0 + (i % cols) * (w + 12), 12 + Math.floor(i / cols) * (hh + 12), w, hh]);
 }
@@ -157,8 +159,9 @@ let shown = [];
 function drawDeck() {
   const box = $("screen"), rs = rects();
   box.style.background = P.settings.background;
-  if (box.childElementCount !== rs.length || box.dataset.grid !== JSON.stringify(P.grid)) {
-    box.dataset.grid = JSON.stringify(P.grid);
+  const shape = JSON.stringify([P.grid, P.settings.knobNames]);
+  if (box.childElementCount !== rs.length || box.dataset.shape !== shape) {
+    box.dataset.shape = shape;
     shown = [];
     box.replaceChildren(...rs.map(([x, y, w, hh], i) => slotEl(i, { left: x / 8 + "%", top: y / 4.8 + "%", width: w / 8 + "%", height: hh / 4.8 + "%" })));
   }
@@ -205,7 +208,14 @@ function pickSlot(i) {
   if (!btn()) edit(() => { cur().buttons[i] = { label: "", bg: "#33415c", fg: "#ffffff", tap: [] }; });
   drawDeck(); drawInspector();
 }
-const spin = [0, 0, 0, 0];
+const CLICKS = 24;            // in a full turn of a knob
+const spin = [0, 0, 0, 0];    // where each mark points, in clicks from straight up; never wrapped, so it doesn't whirl back past the top
+/** Points the marks where the app last saw the real ones. */
+function setDials(at) {
+  at?.forEach((want, i) => { spin[i] += ((want - spin[i]) % CLICKS + CLICKS * 1.5) % CLICKS - CLICKS / 2; });
+  [...$("knobs").children].forEach((el, i) => el.firstElementChild.style.setProperty("--at", spin[i]));
+}
+const setZero = (i) => guard(async () => { setDials((await api("knobzero", { knob: i })).dials); toast(i === undefined ? "All four marks now point straight up." : `Knob ${i + 1}'s mark now points straight up.`); });
 function drawKnobs() {
   const box = $("knobs");
   if (!box.childElementCount) box.append(...P.knobs.map((_, i) => h("button.knob", { onclick: () => pickKnob(i) }, h("i"), h("span"))));
@@ -216,15 +226,27 @@ function drawKnobs() {
     el.title = own ? "Only on this page" : "";
     el.setAttribute("aria-label", `Knob ${i + 1}: ${name}${own ? ", only on this page" : ""}`);
   });
+  drawNames();
+}
+/** The strip on the board's screen that says what each knob does; the same places as render.name_rects. */
+function drawNames() {
+  const box = $("names");
+  if (!box.childElementCount) box.append(...P.knobs.map((_, i) => h("button.plate", { tabIndex: -1, "aria-hidden": "true", onclick: () => pickKnob(i), style: { left: (85 + i * 160) / 8 + "%", top: 437 / 4.8 + "%", width: 150 / 8 + "%", height: 26 / 4.8 + "%" } }, h("img", { alt: "" }))));
+  [...box.children].forEach((el, i) => {
+    const name = (cur().knobs?.[i] || P.knobs[i]).label.trim();
+    el.hidden = !P.settings.knobNames || !name;
+    el.classList.toggle("on", i === knob);
+    if (el.hidden || el.dataset.name === name + P.settings.background) return;
+    el.dataset.name = name + P.settings.background;
+    const want = el.dataset.name;
+    drawn({ name, background: P.settings.background }).then((url) => { if (el.dataset.name === want) el.firstElementChild.src = url; });
+  });
 }
 function pickKnob(i) { slot = null; knob = i; drawDeck(); drawInspector(); }
-function turnKnob(i, kind, n) {
+function turnKnob(i, kind, at) {
   const el = $("knobs").children[i];
-  if (!el) return;
-  if (kind === "left" || kind === "right") {
-    spin[i] += kind === "right" ? n : -n;
-    el.firstElementChild.style.setProperty("--at", spin[i]);
-  } else {
+  if (kind === "left" || kind === "right") setDials(at);
+  else if (el) {
     el.classList.add("pressed");
     setTimeout(() => el.classList.remove("pressed"), 180);
   }
@@ -304,7 +326,9 @@ function knobPanel(k) {
       check(`Different on the page ${cur().name}`, own, (on) => {
         edit(() => { if (on) (cur().knobs ||= {})[knob] = clone(k); else delete cur().knobs[knob]; });
         again();
-      })),
+      }),
+      h("div.row", { style: { marginTop: "12px" } }, h("button", { onclick: setZero(knob) }, "Set zero"),
+        h("span.soft", { style: { flex: 1 } }, "Point the real knob's mark straight up first. The mark here then follows it."))),
     part("Turn left", "left"), part("Turn right", "right"), part("Press", "press"), part("Press and hold", "hold"),
   ];
 }
@@ -708,8 +732,11 @@ $("opensettings").onclick = () => {
       check("Swipe to change pages", st.swipe, set("swipe")),
       check("Turn the picture upside down (cable on the other side)", st.flip, set("flip"))),
     h("div.block", {}, h("h2", {}, "Knobs"),
+      check("Show what the knobs do along the bottom of the screen", st.knobNames, (on) => { set("knobNames")(on); drawDeck(); }),
       check("Turning works backwards: swap left and right", st.knobReverse, set("knobReverse")),
-      check("The wrong knob reacts: count from the other end", st.knobMirror, set("knobMirror"))),
+      check("The wrong knob reacts: count from the other end", st.knobMirror, set("knobMirror")),
+      h("div.row", { style: { marginTop: "10px" } }, h("button", { onclick: setZero() }, "Set zero for all"),
+        h("span.soft", { style: { flex: 1 } }, "Point the marks on all four real knobs straight up first."))),
     obsBlock(),
     h("div.block", {}, h("h2", {}, "App"),
       check("Send changes to the board right away", st.autoSync, set("autoSync")),
@@ -795,7 +822,8 @@ function listen() {
     else if (e.kind === "looks") { S.looks = e.looks; if (!document.hidden) drawDeck(); }
     else if (e.kind === "obs") { S.obs = e.obs; obsBlock.draw?.(); }
     else if (e.kind === "record") recording?.(e);
-    else if (e.kind === "knob") turnKnob(e.knob, e.turn, e.n);
+    else if (e.kind === "knob") turnKnob(e.knob, e.turn, e.dials);
+    else if (e.kind === "dials") setDials(e.dials);
     else if (e.kind === "page") {
       if (S.device.info) S.device.info.page = e.page;
       const i = P.pages.findIndex((p) => p.id === e.page);
@@ -803,7 +831,7 @@ function listen() {
     } else if (e.kind === "log") { S.log.push(e.row); if (S.log.length > 100) S.log.shift(); $("log")?.prepend(logRow(e.row)); if (e.row.bad) toast(e.row.text); }
   };
   es.onerror = () => { S.device = { ...S.device, connected: false, info: null, error: "Deckhand isn't running. Start it again." }; drawStatus(); };
-  es.onopen = async () => { try { const now = await api("state"); S.device = now.device; S.looks = now.looks; S.obs = now.obs; drawStatus(); drawPages(); drawDeck(); } catch { /* retried by the browser */ } };
+  es.onopen = async () => { try { const now = await api("state"); S.device = now.device; S.looks = now.looks; S.obs = now.obs; drawStatus(); drawPages(); drawDeck(); setDials(now.dials); } catch { /* retried by the browser */ } };
 }
 document.onvisibilitychange = () => { if (P && !document.hidden) drawDeck(); };
 document.onkeydown = (e) => {

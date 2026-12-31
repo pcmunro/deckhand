@@ -19,7 +19,7 @@ from urllib.parse import parse_qs, urlparse
 
 from PIL import Image
 
-from . import actions, audio, firmware, keys, library, live, obs, profile, recorder, render, shell, sounds
+from . import actions, audio, dials, firmware, keys, library, live, obs, profile, recorder, render, shell, sounds
 from .device import Device, DeviceError
 from .glyphs import GLYPHS
 
@@ -32,6 +32,7 @@ OWN_APPS = {"deckhand.exe", "python.exe", "pythonw.exe", "msedgewebview2.exe"}
 class App:
     def __init__(self):
         self.store = profile.Store()
+        self.dials = dials.Dials()
         self.dev = Device(self.on_device)
         self.token = secrets.token_urlsafe(24)
         self.listeners: set[queue.Queue] = set()
@@ -84,7 +85,8 @@ class App:
                 self.pressed(b, (e["page"], e["slot"]), e.get("kind", "tap"), e.get("done"))
         elif e["evt"] == "knob":
             i, kind, n = int(e["knob"]), e["kind"], int(e.get("n", 1))
-            self.emit("knob", knob=i, turn=kind, n=n)
+            self.dials.turn(i, {"left": -n, "right": n}.get(kind, 0))
+            self.emit("knob", knob=i, turn=kind, dials=list(self.dials.at))
             k = self.store.knob(e["page"], i)
             name = k["label"] or f"Knob {i + 1}"
             turned = kind in ("left", "right")
@@ -200,6 +202,10 @@ class App:
     def _run_sync(self):
         while True:
             time.sleep(0.1)
+            try:
+                self.dials.save()
+            except OSError:
+                pass  # the marks start from the last saved place next time
             if self.sync_at and time.time() >= self.sync_at and self.dev.connected and not self.dev.busy:
                 self.sync_at = None
                 try:
@@ -248,7 +254,7 @@ class App:
         return {
             "profile": self.store.data, "device": self.device_state(), "glyphs": GLYPHS, "grids": profile.GRIDS,
             "media": {k: v[2] for k, v in keys.MEDIA.items()}, "keys": list(keys.KEYS), "log": self.log,
-            "autostart": shell.autostart(), "notice": self.store.notice, "obs": obs.client.public(), "looks": self.live.looks, "home": str(profile.HOME), "desktop": self.window is not None,
+            "autostart": shell.autostart(), "notice": self.store.notice, "obs": obs.client.public(), "looks": self.live.looks, "dials": self.dials.at, "home": str(profile.HOME), "desktop": self.window is not None,
         }
 
     def add_icon(self, im: Image.Image) -> str:
@@ -402,10 +408,13 @@ def make_handler(app: App):
         # POST
         def post_tile(self, body):
             d = json.loads(body)
-            g = d["grid"]
-            _, _, w, h = render.grid_rects(int(g["cols"]), int(g["rows"]))[0]
             buf = io.BytesIO()
-            render.tile(d["button"], w, h, d["background"], profile.ICONS).save(buf, "PNG")
+            if "name" in d:  # a knob's
+                im = render.name_plate(str(d["name"])[:40], d["background"])
+            else:
+                _, _, w, h = render.grid_rects(int(d["grid"]["cols"]), int(d["grid"]["rows"]), bool(d.get("names")))[0]
+                im = render.tile(d["button"], w, h, d["background"], profile.ICONS)
+            im.save(buf, "PNG")
             self.reply(buf.getvalue(), "image/png")
 
         def post_profile(self, body):
@@ -440,6 +449,14 @@ def make_handler(app: App):
         def get_sounds(self, _):
             """Programs that can be given a volume of their own, for choosing one."""
             self.reply(sorted({n for n, _ in audio.programs()} - OWN_APPS))
+
+        def post_knobzero(self, body):
+            i = json.loads(body).get("knob")  # none for all of them
+            if i is not None and i not in range(profile.KNOBS):
+                raise ValueError("There is no such knob.")
+            app.dials.zero(i)
+            app.emit("dials", dials=list(app.dials.at))
+            self.reply({"dials": app.dials.at})
 
         def post_page(self, body):
             app.show_page(str(json.loads(body)["page"]))

@@ -56,7 +56,7 @@ main["buttons"] = {
 app.store.data = profile.clean(P)
 t = time.time(); app.sync(); ok("sends layout", dev.info["pages"] == 2, f"{time.time() - t:.2f} s")
 dev.request("page", page=main["id"])
-rects = render.grid_rects(5, 3)
+rects = render.grid_rects(5, 3, True)
 mid = lambda i: (rects[i][0] + rects[i][2] // 2, rects[i][1] + rects[i][3] // 2)
 def tap(i, ms=80, **kw):
     events.clear(); x, y = mid(i); dev.request("tap", x=x, y=y, ms=ms, **kw)

@@ -56,10 +56,29 @@ class Compile(unittest.TestCase):
         self.assertEqual(head["pages"][0]["knobs"], {})
         self.assertEqual(head["pages"][1]["knobs"], {"0": {"left": [{"t": "key", "m": 1, "k": [0x1D]}], "right": [{"t": "host"}]}})
 
+    def test_knob_names_are_on_the_screen(self):
+        def names(p):
+            blob = profile.compile_layout(profile.clean(p)); n = struct.unpack("<I", blob[4:8])[0]
+            return [{t["slot"]: t for t in pg["tiles"] if t["slot"] >= profile.NAME_SLOT} for pg in json.loads(blob[8 : 8 + n])["pages"]]
+        p = profile.default()
+        p["pages"][1]["knobs"] = {"0": {"label": "Undo"}, "2": {"label": " "}}
+        one, two = names(p)
+        self.assertEqual(sorted(one), [90, 91, 92, 93])
+        self.assertEqual(sorted(two), [90, 91, 93])  # one without a name has no plate
+        self.assertEqual([one[s]["x"] + one[s]["w"] // 2 for s in sorted(one)], [160, 320, 480, 640])  # right above the knobs
+        self.assertNotEqual(one[90]["off"], two[90]["off"])
+        self.assertEqual(one[91]["off"], two[91]["off"])  # the same picture is stored once
+        self.assertFalse(any(k in one[90] for k in ("tap", "hold")))
+        p["settings"]["knobNames"] = False
+        self.assertEqual(names(p), [{}, {}])
+
     def test_grids_fit(self):
         for g in profile.GRIDS:
             for x, y, w, h in render.grid_rects(*g):
                 self.assertTrue(x >= 0 and y >= 0 and x + w <= 800 and y + h <= 464 and w > 60 and h > 60)
+            for x, y, w, h in render.grid_rects(*g, True):
+                self.assertTrue(y + h < render.name_rects(4)[0][1] and w > 60 and h > 60)
+        self.assertTrue(all(x >= 0 and x + w <= 800 and y + h <= 464 for x, y, w, h in render.name_rects(4)))
 
 
 class Clean(unittest.TestCase):

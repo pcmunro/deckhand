@@ -46,7 +46,7 @@ one["buttons"] = {"0": {"label": "CPU", "bg": "#33415c", "fg": "#ffffff", "tap":
 two["buttons"] = {"0": {"label": "back", "bg": "#33415c", "fg": "#ffffff", "tap": [{"type": "page", "page": one["id"]}]}, "1": {**switch, "label": "Far"}}
 app.store.data = P = profile.clean(P); one, two = P["pages"][0], P["pages"][1]
 app.sync(); dev.request("page", page=one["id"]); dev.info["page"] = one["id"]
-rects = render.grid_rects(5, 3); back = P["settings"]["background"]
+rects = render.grid_rects(5, 3, True); back = P["settings"]["background"]
 def tap(i, ms=80):
     x, y, w, h = rects[i]; dev.request("tap", x=x + w // 2, y=y + h // 2, ms=ms); time.sleep(ms / 1000 + .05)  # a screenshot would hide it from the board
 def showing(i, look):

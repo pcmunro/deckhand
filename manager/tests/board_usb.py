@@ -66,7 +66,7 @@ one["buttons"] = {"0": b(hk("ctrl+shift+f24"), hold=[hk("f23")]), "1": b({"type"
 P["knobs"][0] = {"label": "K", "left": [hk("f23")], "right": [hk("f24")], "press": [hk("f22")], "hold": []}
 app.store.data = P = profile.clean(P); one = P["pages"][0]
 t = time.time(); app.sync(); print(f"      layout sent in {time.time() - t:.2f} s"); dev.request("page", page=one["id"]); dev.info["page"] = one["id"]
-rects = render.grid_rects(5, 3)
+rects = render.grid_rects(5, 3, True)
 def tap(i, ms=80): x, y, w, h = rects[i]; heard.clear(); dev.request("tap", x=x + w // 2, y=y + h // 2, ms=ms)
 
 want = [("ctrl", 1), ("shift", 1), ("f24", 1), ("f24", 0), ("ctrl", 0), ("shift", 0)]

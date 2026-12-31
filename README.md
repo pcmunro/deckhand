@@ -120,6 +120,13 @@ The board finds the knobs within two seconds; **Board** in the app says whether 
 screen above a knob when it is used, red if nothing could act on it. If turning works backwards or the wrong knob reacts,
 there is a switch for each under **Settings > Knobs**.
 
+The bottom of the screen shows each knob's name right above it, and changes with the page. No firmware update is needed for that.
+**Settings > Knobs** can turn it off, which makes the buttons a little taller.
+
+The marks on the knobs in the app follow the real ones. To line them up, point a real knob's mark straight up, choose that knob in the
+app and press **Set zero**, or use **Settings > Knobs > Set zero for all**. The app remembers the places, but it can't see a knob that is
+turned while the app is closed or the deck is unplugged. Then just set zero again.
+
 ## Changing the app
 
 ```powershell

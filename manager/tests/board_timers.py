@@ -35,7 +35,7 @@ one["buttons"] = {"0": {**T, "live": {"kind": "timer", "secs": 4, "alarm": ring}
 two["buttons"] = {}
 app.store.data = P = profile.clean(P); one, two = P["pages"][:2]
 app.sync(); dev.request("page", page=one["id"]); dev.info["page"] = one["id"]; until(lambda: dev.looks is not None)
-rects = render.grid_rects(5, 3); back = P["settings"]["background"]
+rects = render.grid_rects(5, 3, True); back = P["settings"]["background"]
 def tap(i, ms=80): x, y, w, h = rects[i]; dev.request("tap", x=x + w // 2, y=y + h // 2, ms=ms); time.sleep(ms / 1000 + .05)
 def showing(i, want):
     x, y, w, h = rects[i]; got = dev.screenshot().crop((x, y, x + w, y + h)).tobytes()

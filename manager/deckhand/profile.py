@@ -59,7 +59,7 @@ def default() -> dict:
         "version": 1,
         "grid": {"cols": 5, "rows": 3},
         "settings": {"background": "#0b0e14", "sleepMinutes": 15, "swipe": True, "flip": False, "autoSync": True, "autoPages": True,
-                     "knobReverse": False, "knobMirror": False},
+                     "knobReverse": False, "knobMirror": False, "knobNames": True},
         "knobs": default_knobs(main),
         "pages": [
             {"id": main, "name": "Main", "apps": [], "buttons": {
@@ -185,7 +185,7 @@ def clean(p: dict) -> dict:
         "background": hexed(s.get("background"), "#0b0e14"),
         "sleepMinutes": max(0, min(720, int(s.get("sleepMinutes") or 0))),
         **{k: bool(s.get(k, d)) for k, d in (("swipe", True), ("flip", False), ("autoSync", True), ("autoPages", True),
-                                                 ("knobReverse", False), ("knobMirror", False))},
+                                                 ("knobReverse", False), ("knobMirror", False), ("knobNames", True))},
     }
     ids, pages = set(), []
     for pg in p["pages"][:30]:
@@ -320,27 +320,42 @@ def compile_knob(k: dict, pages: list[str], us_layout: bool) -> dict:
 _tiles: dict[str, bytes] = {}
 
 
+def button_rects(p: dict) -> list[tuple[int, int, int, int]]:
+    return render.grid_rects(p["grid"]["cols"], p["grid"]["rows"], p["settings"]["knobNames"])
+
+
+NAME_SLOT = 90  # the knobs' names are pictures that do nothing when touched, numbered after every button
+
+
 def compile_layout(p: dict) -> bytes:
-    g, st = p["grid"], p["settings"]
-    rects = render.grid_rects(g["cols"], g["rows"])
+    st = p["settings"]
+    rects, plates = button_rects(p), render.name_rects(KNOBS) if st["knobNames"] else []
     ids = [x["id"] for x in p["pages"]]
     us = actions.us_keyboard()
     bg = struct.unpack("<H", render.rgb565(render.Image.new("RGB", (1, 1), st["background"])))[0]
     data, offsets, pages, used = bytearray(), {}, [], set()
+
+    def place(tiles, slot, rect, k, draw, **steps):
+        nonlocal data
+        used.add(k)
+        if k not in _tiles:
+            _tiles[k] = zlib.compress(render.rgb565(draw()), 9)
+        if k not in offsets:
+            offsets[k] = len(data)
+            data += _tiles[k]
+        tiles.append({**dict(zip("xywh", rect)), "slot": slot, "off": offsets[k], "len": len(_tiles[k]), **steps})
+
     for pg in p["pages"]:
         tiles = []
-        for slot, (x, y, w, h) in enumerate(rects):
+        for slot, rect in enumerate(rects):
             b = pg["buttons"].get(str(slot))
-            if not b:
-                continue
-            k = render.key(b, w, h, st["background"])
-            used.add(k)
-            if k not in _tiles:
-                _tiles[k] = zlib.compress(render.rgb565(render.tile(b, w, h, st["background"], ICONS)), 9)
-            if k not in offsets:
-                offsets[k] = len(data)
-                data += _tiles[k]
-            tiles.append({"x": x, "y": y, "w": w, "h": h, "slot": slot, "off": offsets[k], "len": len(_tiles[k]), **compile_button(b, ids, us)})
+            if b:
+                w, h = rect[2:]
+                place(tiles, slot, rect, render.key(b, w, h, st["background"]), lambda: render.tile(b, w, h, st["background"], ICONS), **compile_button(b, ids, us))
+        for i, rect in enumerate(plates):
+            name = (pg["knobs"].get(str(i)) or p["knobs"][i])["label"].strip()
+            if name:
+                place(tiles, NAME_SLOT + i, rect, f"name:{st['background']}:{name}", lambda: render.name_plate(name, st["background"]))
         pages.append({"id": pg["id"], "bg": bg, "tiles": tiles,
                       "knobs": {i: compile_knob(k, ids, us) for i, k in pg["knobs"].items()}})
     for k in set(_tiles) - used:

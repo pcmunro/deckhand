@@ -260,8 +260,7 @@ class Live:
         here = (dev.info or {}).get("page")
         moving = [((pg["id"], int(s)), b) for pg in p["pages"] for s, b in pg["buttons"].items() if b.get("state") or b.get("live")]
         moving.sort(key=lambda m: m[0][0] != here)
-        g, back = p["grid"], p["settings"]["background"]
-        rects = render.grid_rects(g["cols"], g["rows"])
+        back, rects = p["settings"]["background"], profile.button_rects(p)
         moving = [m for m in moving if m[0][1] < len(rects)]
         # Pages that aren't shown: on/off looks are kept right, numbers are brought up to date when the page appears.
         now = lambda at, b: at[0] == here or (b.get("state") and (b.get("live") or {}).get("kind") not in TIMED)
