@@ -11,7 +11,7 @@ We don't know what PC, games or programs the deck will be used with, so everythi
 - With the real knob board, all four knobs were seen turning left, turning right and pressing. That was before the case was closed.
 - New in the app on 30 December: the bottom of the deck's screen shows what each knob does, and the marks on the app's knobs follow the
   real ones, with **Set zero** to line them up. Both work with firmware 1.2.0, so the board needs no update.
-  The names have been seen on the real deck. The moving marks have only been tested with pretend turns.
+  Both are confirmed on the real deck.
 - `manager/firmware/firmware.bin` was built again without a user name in it. It differs from the one on the board only in that name, the
   build time and the checksums.
 - After assembly, the board still found its touch panel and knobs, and the app connected to it on a second PC.
