@@ -1,38 +1,42 @@
 # Where things stand
 
-Updated 27 December 2026. Start here when you pick the project up on another computer.
+Updated 30 December 2026. Start here when you pick the project up on another computer.
 
-This is a gift, and we don't know what PC, games or programs it will be used with. Everything has to work on any Windows PC.
+We don't know what PC, games or programs the deck will be used with, so everything has to work on any Windows PC.
 
 ## Done
 
+- **The deck is built.** The case is printed in white PETG, the knobs are soldered, and everything is screwed together.
 - Firmware 1.2.0 is on the board. The app is finished: `Deckhand-win.zip`.
-- Every part of the case is printed, in white PETG. The shell and one screen bracket were printed on 24 December and looked clean
-  on the camera. The base, the knob panel and the other three brackets were printed on 27 December. Their first layer looked good
-  and the printer reported no errors, but the finished parts still need a look.
+- With the real knob board, all four knobs were seen turning left, turning right and pressing. That was before the case was closed.
+- After assembly, the board still found its touch panel and knobs, and the app connected to it on a second PC.
 
 ## Next
 
-1. Let the printer bed cool, then take off the base, the knob panel and the three brackets.
-2. Before melting in any nuts, set the screen in the shell's opening to check that it fits. Check the knob panel and the base too.
-3. Solder the knobs and put the case together: `enclosure/Deckhand-assembly-guide.pdf`.
-4. Leave the deck running for 10 minutes on the cable that goes in the gift box. The screen must not flash.
+1. Leave the deck running for 10 minutes in its closed case, on the USB cable that will stay with it. The screen must not flash. Try
+   every knob and a few buttons.
+2. Stick on the six rubber feet, if they aren't on yet.
 
 ## The flashing screen
 
-On 24 December the board kept losing USB, about twice a minute, with one cable. With another cable it was steady for 8 minutes
-while the same app kept running. The two cables were in different PC sockets, so it is either that cable or that socket (perhaps
-a front one). To find out, try the old cable in a socket on the back of the PC.
+On 24 December the board kept losing USB, about twice a minute, with one cable. With other cables it was steady. That cable is now
+only used for power. If the screen flashes again, change the cable first, then try a socket on the back of the PC.
 
-The cable for the gift: USB-A to USB-C, carries data, straight plug no bigger than 14 x 9 mm, because the whole plug goes through
-the case's side opening.
+The cable to keep with the deck: USB-A to USB-C, carries data, straight plug no bigger than 14 x 9 mm, because the whole plug goes
+through the case's side opening.
+
+## Learned while building
+
+- The cable from the Waveshare box is about 10 cm long, not 15. That is enough, but cut off only the pin connectors. They are too
+  long to stand up behind the knob board.
+- Its colors are red VCC, black GND, yellow SDA and white SCL. `enclosure/cable-wiring.jpg` shows every wire on the real boards.
+- The small black sockets at the ends of the knob board melt if the iron touches them. The deck doesn't use them.
+- Test the knobs before closing the case. A short line lights up at the bottom of the screen above the knob you turn or press.
 
 ## Not tested yet
 
 - Real OBS, Spotify and Discord
 - Whether the sounds can be heard
-- Real knobs (only pretend ones so far)
-- Whether anything fits the printed case
 
 ## On another computer
 

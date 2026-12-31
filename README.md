@@ -105,12 +105,16 @@ Solder the encoders to the breakout, and the four wires of the cable to the row 
 not the wire colors, and unplug the board first:** swapping power and ground can damage both boards. The breakout prints its names
 short and in another order, so the last two wires cross.
 
-| Board socket marked I2C, in order | Printed on the breakout |
-| --- | --- |
-| VCC | VIN |
-| GND | – |
-| SDA | D |
-| SCL | C |
+| Board socket marked I2C, in order | Printed on the breakout | Color in the Waveshare cable |
+| --- | --- | --- |
+| VCC | VIN | Red |
+| GND | – | Black |
+| SDA | D | Yellow |
+| SCL | C | White |
+
+`enclosure/cable-wiring.jpg` shows this on the real boards. Plug the cable into the board first, without power, and check that red sits
+at VCC. Then cut off only its pin connectors: the cable is about 10 cm long and needs at least 9 cm. Keep the iron off the two small
+black sockets on the breakout, because they melt easily.
 
 The board finds the knobs within two seconds; **Board** in the app says whether it did. A line lights up at the bottom of the
 screen above a knob when it is used, red if nothing could act on it. If turning works backwards or the wrong knob reacts,
