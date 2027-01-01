@@ -1,6 +1,6 @@
 # Where things stand
 
-Updated 30 December 2026. Start here when you pick the project up on another computer.
+Updated 1 January 2027. Start here when you pick the project up on another computer.
 
 We don't know what PC, games or programs the deck will be used with, so everything has to work on any Windows PC.
 
@@ -8,6 +8,8 @@ We don't know what PC, games or programs the deck will be used with, so everythi
 
 - **The deck is built.** The case is printed in white PETG, the knobs are soldered, and everything is screwed together.
 - Firmware 1.2.0 is on the board. The app is finished: `Deckhand.exe`, or `Deckhand-win.zip` for the same app as a folder.
+- Fixed on 1 January 2027: the folder version failed on a second PC with "Failed to resolve Python.Runtime.Loader.Initialize", because
+  .NET refuses files from a downloaded zip. `Deckhand.exe.config`, next to the exe, allows them. The single `Deckhand.exe` never had this.
 - With the real knob board, all four knobs were seen turning left, turning right and pressing. That was before the case was closed.
 - New in the app on 30 December: the bottom of the deck's screen shows what each knob does, and the marks on the app's knobs follow the
   real ones, with **Set zero** to line them up. Both work with firmware 1.2.0, so the board needs no update.

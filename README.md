@@ -5,7 +5,7 @@ A 15-button touch deck on a Waveshare ESP32-S3-Touch-LCD-4.3, with a Windows app
 | Folder | What it is |
 | --- | --- |
 | `Deckhand.exe` | The finished app in one file. Download it and run it; nothing to unzip or install. |
-| `Deckhand-win.zip` | The same app as a folder, which opens faster. Unzip it anywhere and run `Deckhand.exe`. |
+| `Deckhand-win.zip` | The same app as a folder, which opens faster. Unzip it anywhere, keep its files together, and run `Deckhand.exe`. |
 | `manager/` | The app's source (Python, with an HTML interface in `web/`). |
 | `firmware/` | The board's source (PlatformIO, Arduino framework). |
 | `backup/` | The board's original flash contents. |
