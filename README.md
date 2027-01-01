@@ -37,9 +37,9 @@ folder; delete that too if you don't want them.
 | Problem | What to do |
 |---|---|
 | "Failed to resolve Python.Runtime.Loader.Initialize" | You have an older `Deckhand-win.zip`. Use `Deckhand.exe`, or download the zip again and delete the old folder. |
-| The window stays empty | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11 already has it. |
+| The window stays empty or looks broken | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11 already has it. |
 | The app keeps looking for the board | Try another cable, since some only carry power, or another USB port on the PC. |
-| Nothing happens when you open it | It may already be running: look for its icon near the clock. |
+| Nothing happens when you open it | Give it about 10 seconds, since the first start is slow. |
 
 A board that has never had Deckhand on it needs its firmware first: connect the port marked **UART** and choose **Board > Full install**.
 This replaces what's on the board.
