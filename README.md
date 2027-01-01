@@ -14,6 +14,36 @@ A 15-button touch deck on a Waveshare ESP32-S3-Touch-LCD-4.3, with a Windows app
 
 The enclosure is a separate 3D design: <https://claude.ai/artifact/VCfK4az9xWLxpk6zb1QP8t> Print files are in `enclosure/`.
 
+## Install the app
+
+For a 64-bit PC with Windows 10 or 11.
+
+1. Open [`Deckhand.exe`](Deckhand.exe) above and click the download button (**Download raw file**).
+2. Move the file to where it will stay, such as `Documents`. It's the whole app, so there is no installer.
+3. Double-click it. If Windows says it protected your PC, choose **More info**, then **Run anyway**. It says this because the file isn't
+   signed. The first start can take about 10 seconds.
+4. Connect the deck with a USB data cable, using its port marked **USB**. The top of the window should say **Board connected**.
+5. To have it ready whenever you use the PC, open **Settings** and tick **Start with Windows**. If you move the file later, untick this and
+   tick it again.
+
+**Your buttons:** the deck shows the buttons saved on the PC it's connected to, so a new PC replaces the ones on it. To take yours along,
+choose **Settings > Save a backup** on the old PC before you connect the deck to the new one, then **Settings > Load a backup** there.
+
+**To update:** right-click Deckhand's icon near the clock and choose **Quit**, then replace the old file with the new one. Your buttons stay.
+
+**To remove it:** untick **Start with Windows**, quit Deckhand, and delete the file. Your buttons are in the `Deckhand` folder in your user
+folder; delete that too if you don't want them.
+
+| Problem | What to do |
+|---|---|
+| "Failed to resolve Python.Runtime.Loader.Initialize" | You have an older `Deckhand-win.zip`. Use `Deckhand.exe`, or download the zip again and delete the old folder. |
+| The window stays empty | Install Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11 already has it. |
+| The app keeps looking for the board | Try another cable, since some only carry power, or another USB port on the PC. |
+| Nothing happens when you open it | It may already be running: look for its icon near the clock. |
+
+A board that has never had Deckhand on it needs its firmware first: connect the port marked **UART** and choose **Board > Full install**.
+This replaces what's on the board.
+
 ## Enclosure
 
 About 139 x 131 x 69 mm, screen tilted 30 degrees. Print in PETG with 0.2 mm layers and no supports:
