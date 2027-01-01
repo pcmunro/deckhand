@@ -4,7 +4,8 @@ A 15-button touch deck on a Waveshare ESP32-S3-Touch-LCD-4.3, with a Windows app
 
 | Folder | What it is |
 | --- | --- |
-| `Deckhand-win.zip` | The finished app. Unzip it anywhere and run `Deckhand.exe`. |
+| `Deckhand.exe` | The finished app in one file. Download it and run it; nothing to unzip or install. |
+| `Deckhand-win.zip` | The same app as a folder, which opens faster. Unzip it anywhere and run `Deckhand.exe`. |
 | `manager/` | The app's source (Python, with an HTML interface in `web/`). |
 | `firmware/` | The board's source (PlatformIO, Arduino framework). |
 | `backup/` | The board's original flash contents. |
@@ -138,7 +139,8 @@ python tests\board_check.py               # full check on the board; quit Deckha
 python tests\board_features.py            # the same for macros, on/off buttons and live info
 python tests\board_timers.py              # timers, stopwatch and sound buttons
 python tests\board_usb.py                 # real typing, with the board on the port marked USB
-.\build_app.ps1                           # make manager\dist\Deckhand\Deckhand.exe
+.\build_app.ps1                           # make manager\dist\Deckhand\Deckhand.exe (zip this folder)
+.\build_app.ps1 -OneFile                  # make the single file manager\dist\Deckhand.exe
 ```
 
 Keep the project in a short path such as `C:\Projects\Deckhand`: the build makes long file names.

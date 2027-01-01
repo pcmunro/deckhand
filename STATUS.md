@@ -7,7 +7,7 @@ We don't know what PC, games or programs the deck will be used with, so everythi
 ## Done
 
 - **The deck is built.** The case is printed in white PETG, the knobs are soldered, and everything is screwed together.
-- Firmware 1.2.0 is on the board. The app is finished: `Deckhand-win.zip`.
+- Firmware 1.2.0 is on the board. The app is finished: `Deckhand.exe`, or `Deckhand-win.zip` for the same app as a folder.
 - With the real knob board, all four knobs were seen turning left, turning right and pressing. That was before the case was closed.
 - New in the app on 30 December: the bottom of the deck's screen shows what each knob does, and the marks on the app's knobs follow the
   real ones, with **Set zero** to line them up. Both work with firmware 1.2.0, so the board needs no update.
@@ -45,7 +45,7 @@ through the case's side opening.
 
 ## On another computer
 
-- To use the app, unzip `Deckhand-win.zip` and run `Deckhand.exe`. Its buttons are saved in `Deckhand` in your user folder, which
+- To use the app, run `Deckhand.exe`, or unzip `Deckhand-win.zip` and run the one inside. Its buttons are saved in `Deckhand` in your user folder, which
   is not in this repo. To take them along, use the app's export and import.
 - To change the app or the firmware, see `README.md`. You need Python 3.11 or newer.
 - The case is edited in the 3D design linked in `README.md`, not in this folder.

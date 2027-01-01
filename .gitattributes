@@ -3,6 +3,7 @@
 *.stl binary
 *.bin binary
 *.zip binary
+*.exe binary
 *.png binary
 *.jpg binary
 *.ico binary
